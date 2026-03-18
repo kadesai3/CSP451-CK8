@@ -19,7 +19,7 @@ services:
       - web
       - api
     networks:
-      - ue-network
+      - urbaneats-net
 
   # --- Customer-facing web app ---
   web:
@@ -31,7 +31,7 @@ services:
     depends_on:
       - api
     networks:
-      - ue-network
+      - urbaneats-net
 
   # --- Orders REST API ---
   api:
@@ -52,19 +52,19 @@ services:
       - cache
       - queue
     networks:
-      - ue-network
+      - urbaneats-net
 
   # --- PostgreSQL database ---
   db:
     image: postgres:15-alpine
     container_name: ue-db
     volumes:
-      - ue_pgdata:/var/lib/postgresql/data
+      - db_data:/var/lib/postgresql/data
     environment:
       - POSTGRES_PASSWORD=${DB_PASSWORD}
       - POSTGRES_DB=${DB_NAME}
     networks:
-      - ue-network
+      - urbaneats-net
 
   # --- Redis cache ---
   cache:
@@ -72,7 +72,7 @@ services:
     container_name: ue-cache
     command: redis-server --appendonly yes
     networks:
-      - ue-network
+      - urbaneats-net
 
   # --- RabbitMQ message queue ---
   queue:
@@ -84,7 +84,7 @@ services:
       - RABBITMQ_DEFAULT_USER=${RABBITMQ_DEFAULT_USER}
       - RABBITMQ_DEFAULT_PASS=${RABBITMQ_DEFAULT_PASS}
     networks:
-      - ue-network
+      - urbaneats-net
 
   # --- Background notification worker ---
   worker:
@@ -101,11 +101,11 @@ services:
           cpus: "0.5"
           memory: 256M
     networks:
-      - ue-network
+      - urbaneats-net
 
 volumes:
-  ue_pgdata:
+  db_data:
 
 networks:
-  ue-network:
+  urbaneats-net:
     driver: bridge
