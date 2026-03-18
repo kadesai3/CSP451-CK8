@@ -1,0 +1,26 @@
+# Version control
+.git
+.gitignore
+
+# Dependencies (rebuilt inside container)
+node_modules
+
+# Environment secrets
+.env
+.env.*
+.env.local
+
+# Docker build files
+Dockerfile
+.dockerignore
+
+# Documentation and misc
+README.md
+*.md
+.DS_Store
+npm-debug.log
+
+# Test files
+tests
+coverage
+__tests__

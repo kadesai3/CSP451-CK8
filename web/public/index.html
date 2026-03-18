@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>UrbanEats — Order Delicious Food Online</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background: linear-gradient(160deg, #0b0c10 0%, #1f2833 50%, #0b0c10 100%);
+      color: #c5c6c7; min-height: 100vh; display: flex; flex-direction: column;
+      align-items: center; justify-content: center;
+    }
+    .wrapper { text-align: center; padding: 2rem; max-width: 850px; }
+    .logo { font-size: 3.2rem; font-weight: 700; margin-bottom: 0.4rem; }
+    .logo .highlight { color: #66fcf1; }
+    .subtitle { font-size: 1.2rem; color: #8b8c8e; margin-bottom: 1.5rem; }
+    .online-tag {
+      display: inline-block; background: #45a29e; color: #0b0c10;
+      padding: 0.35rem 1.2rem; border-radius: 25px; font-size: 0.85rem;
+      font-weight: 600; margin-bottom: 2rem;
+    }
+    .services { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.2rem; margin-top: 1rem; }
+    .service-tile {
+      background: rgba(102, 252, 241, 0.04); border: 1px solid rgba(102, 252, 241, 0.15);
+      border-radius: 10px; padding: 1.4rem; transition: all 0.25s ease;
+    }
+    .service-tile:hover {
+      transform: translateY(-5px); background: rgba(102, 252, 241, 0.09);
+      border-color: rgba(102, 252, 241, 0.3);
+    }
+    .service-tile h3 { color: #66fcf1; margin-bottom: 0.4rem; font-size: 1.05rem; }
+    .service-tile p { color: #8b8c8e; font-size: 0.88rem; line-height: 1.4; }
+    .divider { width: 60px; height: 3px; background: #45a29e; margin: 2rem auto; border-radius: 2px; }
+    #connection-info { margin-top: 1.5rem; font-size: 0.9rem; color: #8b8c8e; }
+    @media (max-width: 600px) { .services { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+  <div class="wrapper">
+    <div class="logo">🍔 Urban<span class="highlight">Eats</span></div>
+    <p class="subtitle">Order delicious food online — containerised microservices in action</p>
+    <span class="online-tag">✅ Web Service Running</span>
+    <div class="divider"></div>
+    <div class="services">
+      <div class="service-tile">
+        <h3>🛒 Orders API</h3>
+        <p>REST backend that processes and manages customer orders</p>
+      </div>
+      <div class="service-tile">
+        <h3>🗃️ PostgreSQL 15</h3>
+        <p>Reliable database storing all order and customer records</p>
+      </div>
+      <div class="service-tile">
+        <h3>⚡ Redis 7</h3>
+        <p>High-speed in-memory cache for quick data retrieval</p>
+      </div>
+      <div class="service-tile">
+        <h3>📬 RabbitMQ</h3>
+        <p>Message broker handling asynchronous notification delivery</p>
+      </div>
+      <div class="service-tile">
+        <h3>⚙️ Worker</h3>
+        <p>Background process consuming and sending notifications</p>
+      </div>
+      <div class="service-tile">
+        <h3>🌍 Nginx</h3>
+        <p>Reverse proxy directing traffic to the right service</p>
+      </div>
+    </div>
+    <p id="connection-info">Checking API status...</p>
+  </div>
+  <script>
+    fetch('/api/health')
+      .then(res => res.json())
+      .then(data => {
+        document.getElementById('connection-info').innerHTML =
+          '✅ API Online — ' + data.service + ' (' + data.status + ')';
+      })
+      .catch(() => {
+        document.getElementById('connection-info').innerHTML =
+          '⏳ Waiting for API connection...';
+      });
+  </script>
+</body>
+</html>

@@ -1,0 +1,111 @@
+version: "3.8"
+
+# ============================================
+# UrbanEats Platform — Docker Compose
+# 7 containers on a custom bridge network
+# ============================================
+
+services:
+
+  # --- Nginx reverse proxy (public entry point) ---
+  proxy:
+    image: nginx:alpine
+    container_name: ue-proxy
+    ports:
+      - "80:80"
+    volumes:
+      - ./nginx.conf:/etc/nginx/conf.d/default.conf:ro
+    depends_on:
+      - web
+      - api
+    networks:
+      - ue-network
+
+  # --- Customer-facing web app ---
+  web:
+    build: ./web
+    container_name: ue-web
+    environment:
+      - NODE_ENV=production
+      - API_URL=http://api:4000
+    depends_on:
+      - api
+    networks:
+      - ue-network
+
+  # --- Orders REST API ---
+  api:
+    build: ./api
+    container_name: ue-api
+    restart: unless-stopped
+    environment:
+      - DB_HOST=db
+      - DB_USER=${DB_USER}
+      - DB_PASSWORD=${DB_PASSWORD}
+      - DB_NAME=${DB_NAME}
+      - REDIS_HOST=cache
+      - REDIS_URL=redis://cache:6379
+      - RABBITMQ_DEFAULT_USER=${RABBITMQ_DEFAULT_USER}
+      - RABBITMQ_DEFAULT_PASS=${RABBITMQ_DEFAULT_PASS}
+    depends_on:
+      - db
+      - cache
+      - queue
+    networks:
+      - ue-network
+
+  # --- PostgreSQL database ---
+  db:
+    image: postgres:15-alpine
+    container_name: ue-db
+    volumes:
+      - ue_pgdata:/var/lib/postgresql/data
+    environment:
+      - POSTGRES_PASSWORD=${DB_PASSWORD}
+      - POSTGRES_DB=${DB_NAME}
+    networks:
+      - ue-network
+
+  # --- Redis cache ---
+  cache:
+    image: redis:7-alpine
+    container_name: ue-cache
+    command: redis-server --appendonly yes
+    networks:
+      - ue-network
+
+  # --- RabbitMQ message queue ---
+  queue:
+    image: rabbitmq:3-management-alpine
+    container_name: ue-queue
+    ports:
+      - "15672:15672"
+    environment:
+      - RABBITMQ_DEFAULT_USER=${RABBITMQ_DEFAULT_USER}
+      - RABBITMQ_DEFAULT_PASS=${RABBITMQ_DEFAULT_PASS}
+    networks:
+      - ue-network
+
+  # --- Background notification worker ---
+  worker:
+    build: ./worker
+    container_name: ue-worker
+    environment:
+      - RABBITMQ_DEFAULT_USER=${RABBITMQ_DEFAULT_USER}
+      - RABBITMQ_DEFAULT_PASS=${RABBITMQ_DEFAULT_PASS}
+    depends_on:
+      - queue
+    deploy:
+      resources:
+        limits:
+          cpus: "0.5"
+          memory: 256M
+    networks:
+      - ue-network
+
+volumes:
+  ue_pgdata:
+
+networks:
+  ue-network:
+    driver: bridge
